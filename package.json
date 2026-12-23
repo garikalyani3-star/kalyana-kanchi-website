@@ -2,13 +2,13 @@
   "name": "kalyana-kanchi-website",
   "version": "1.0.0",
   "description": "Kalyana Kanchi Ladies Wear Shopping Mall",
-  "main": "server.js",
+  "main": "server/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server/server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.1",
-    "sqlite3": "^5.1.7"
+    "sqlite3": "^6.0.1"
   }
 }

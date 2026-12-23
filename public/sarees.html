@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarees Collection &mdash; Kalyana Kanchi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <span>WORLDWIDE SHIPPING</span>
+    <div class="top-meta">
+      <a href="/#about">About</a>
+      <span>+91 8240477673</span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="/">HOME</a>
+      <a href="/#about">ABOUT</a>
+      <a href="/sarees.html">SAREES</a>
+      <a href="/#contact">CONTACT US</a>
+    </nav>
+    <div class="brand">KALYANA KANCHI</div>
+    <a class="btn-outline" href="/#contact">ENQUIRE</a>
+  </header>
+
+  <main class="section">
+    <div class="section-head">
+      <h2>ALL SAREES (FROM DATABASE)</h2>
+      <div class="filters">
+        <button class="filter-btn active" type="button" data-cat="All">All</button>
+        <button class="filter-btn" type="button" data-cat="Bridal Silk">Bridal Silk</button>
+        <button class="filter-btn" type="button" data-cat="Wedding">Wedding</button>
+        <button class="filter-btn" type="button" data-cat="Festive">Festive</button>
+        <button class="filter-btn" type="button" data-cat="Party Wear">Party Wear</button>
+      </div>
+    </div>
+    <div id="sareesPageGrid" class="grid"></div>
+  </main>
+
+  <script>
+    const grid = document.getElementById('sareesPageGrid');
+    const FALLBACK = '/images/saree-1.jpg';
+
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function loadPageSarees(category = 'All') {
+      const res = await fetch(`/api/sarees?category=${encodeURIComponent(category)}`);
+      const data = await res.json();
+      const rows = data.sarees || [];
+
+      if (!rows.length) {
+        grid.innerHTML = '<p>No sarees found in this category.</p>';
+        return;
+      }
+
+      grid.innerHTML = rows.map((s) => `
+        <article class="card">
+          <img
+            src="${esc(s.image_url)}"
+            alt="${esc(s.title)}"
+            onerror="this.onerror=null;this.src='${FALLBACK}';"
+          />
+          <div class="card-body">
+            <small>${esc(s.category)} &bull; ${esc(s.fabric)}</small>
+            <h3>${esc(s.title)}</h3>
+            <div class="price">&#8377;${Number(s.price).toLocaleString('en-IN')}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadPageSarees(btn.dataset.cat);
+      });
+    });
+
+    const params = new URLSearchParams(location.search);
+    const initialCat = params.get('category') || 'All';
+    document.querySelector(`.filter-btn[data-cat="${initialCat}"]`)?.click();
+    loadPageSarees(initialCat);
+  </script>
+</body>
+</html>

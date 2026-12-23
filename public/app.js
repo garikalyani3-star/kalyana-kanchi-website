@@ -9,6 +9,101 @@ const sareeGrid = document.getElementById('sareeGrid');
 const contactForm = document.getElementById('contactForm');
 const contactStatus = document.getElementById('contactStatus');
 
+const heroSlidesEl = document.getElementById('heroSlides');
+const heroTitleEl = document.getElementById('heroTitle');
+const heroSubtitleEl = document.getElementById('heroSubtitle');
+const slideDotsEl = document.getElementById('slideDots');
+const prevSlideBtn = document.getElementById('prevSlideBtn');
+const nextSlideBtn = document.getElementById('nextSlideBtn');
+
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=85';
+
+const HERO_SLIDES = [
+  {
+    title: 'Timeless Kanchi Silks & Handloom Sarees',
+    subtitle: 'Bridal, festive, and wedding sarees curated exclusively for women.',
+    image: FALLBACK_IMAGE
+  },
+  {
+    title: 'Emerald & Festive Silk Collections',
+    subtitle: 'Rich borders and lightweight drapes for every occasion.',
+    image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=85'
+  }
+];
+
+let currentSlide = 0;
+let slideTimer = null;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+function renderHeroSlider() {
+  heroSlidesEl.innerHTML = HERO_SLIDES.map(
+    (s) => `
+      <div class="hero-slide">
+        <img
+          src="${escapeHtml(s.image)}"
+          alt="${escapeHtml(s.title)}"
+          loading="eager"
+          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+        />
+      </div>
+    `
+  ).join('');
+
+  slideDotsEl.innerHTML = HERO_SLIDES.map(
+    (_, idx) =>
+      `<button class="slide-dot ${idx === 0 ? 'active' : ''}" type="button" data-idx="${idx}" aria-label="Slide ${idx + 1}"></button>`
+  ).join('');
+
+  slideDotsEl.querySelectorAll('.slide-dot').forEach((dot) => {
+    dot.addEventListener('click', () => {
+      goToSlide(Number(dot.dataset.idx));
+      restartAutoSlide();
+    });
+  });
+
+  updateSlideUI();
+}
+
+function updateSlideUI() {
+  heroSlidesEl.style.transform = `translateX(-${currentSlide * 100}%)`;
+  const active = HERO_SLIDES[currentSlide];
+  heroTitleEl.textContent = active.title;
+  heroSubtitleEl.textContent = active.subtitle;
+  slideDotsEl.querySelectorAll('.slide-dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === currentSlide);
+  });
+}
+
+function goToSlide(index) {
+  currentSlide = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+  updateSlideUI();
+}
+
+function restartAutoSlide() {
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => goToSlide(currentSlide + 1), 3500);
+}
+
+prevSlideBtn.addEventListener('click', () => {
+  goToSlide(currentSlide - 1);
+  restartAutoSlide();
+});
+
+nextSlideBtn.addEventListener('click', () => {
+  goToSlide(currentSlide + 1);
+  restartAutoSlide();
+});
+
 function unlockSite() {
   gateModal.classList.add('hidden');
   storefront.classList.remove('blurred');
@@ -53,11 +148,15 @@ async function loadSarees(category = 'All') {
     .map(
       (s) => `
       <article class="card">
-        <img src="${s.image_url}" alt="${s.title}" />
+        <img
+          src="${escapeHtml(s.image_url)}"
+          alt="${escapeHtml(s.title)}"
+          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+        />
         <div class="card-body">
-          <small>${s.category} • ${s.fabric}</small>
-          <h3>${s.title}</h3>
-          <div class="price">₹${Number(s.price).toLocaleString('en-IN')}</div>
+          <small>${escapeHtml(s.category)} &bull; ${escapeHtml(s.fabric)}</small>
+          <h3>${escapeHtml(s.title)}</h3>
+          <div class="price">&#8377;${Number(s.price).toLocaleString('en-IN')}</div>
         </div>
       </article>
     `
@@ -94,7 +193,9 @@ contactForm.addEventListener('submit', async (e) => {
   }
 
   contactForm.reset();
-  contactStatus.textContent = 'Enquiry received! Maa team meeku call chestundi.';
+  contactStatus.textContent = 'Enquiry received! Our team will contact you shortly.';
 });
 
+renderHeroSlider();
+restartAutoSlide();
 loadSarees();
