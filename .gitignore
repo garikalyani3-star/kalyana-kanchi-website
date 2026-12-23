@@ -4,3 +4,5 @@ dist/
 api/config.local.php
 api/uploads/*
 !api/uploads/.htaccess
+node_modules/
+db/*.db

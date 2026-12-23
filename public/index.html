@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalyana Kanchi — Ladies Wear & Sarees</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-bar">
+    <span>WORLDWIDE SHIPPING</span>
+    <div class="top-meta">
+      <a href="#about">About</a>
+      <span>+91 8240477673</span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <nav class="nav-links">
+      <a href="#home">HOME</a>
+      <a href="#about">ABOUT</a>
+      <a href="#sarees">SAREES</a>
+      <a href="#contact">CONTACT US</a>
+    </nav>
+    <div class="brand">KALYANA KANCHI</div>
+    <button id="unlockBtn" class="btn-outline">ENTER MOBILE</button>
+  </header>
+
+  <!-- Mobile Number Gate Modal (Image lo unna style) -->
+  <div id="gateModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button id="closeModalBtn" class="modal-close" aria-label="Close">&times;</button>
+      <h3>Welcome to Kalyana Kanchi</h3>
+      <p class="modal-sub">Ladies wear collection chudataniki mee mobile number enter cheyandi.</p>
+      <form id="mobileForm">
+        <input
+          type="tel"
+          id="mobileInput"
+          maxlength="10"
+          placeholder="Enter Mobile Number"
+          required
+        />
+        <button type="submit" class="btn-primary">SUBMIT</button>
+      </form>
+      <p id="gateError" class="error-text"></p>
+    </div>
+  </div>
+
+  <main id="storefront" class="blurred">
+    <section id="home" class="hero">
+      <p class="eyebrow">EXCLUSIVELY LADIES WEAR</p>
+      <h1>Timeless Kanchi Silks & Handloom Sarees</h1>
+      <p>Bridal, festive, and wedding wear curated directly from master weavers.</p>
+      <a href="#sarees" class="btn-primary">EXPLORE SAREES</a>
+    </section>
+
+    <section id="about" class="section">
+      <h2>ABOUT KALYANA KANCHI</h2>
+      <p>
+        Kalyana Kanchi oka dedicated ladies wear destination. Ee store lo mens or kids wear undavu —
+        kevalam pure silk sarees, bridal drapes, and festive ethnic collections mathrame untayi.
+      </p>
+    </section>
+
+    <section id="sarees" class="section">
+      <div class="section-head">
+        <h2>RECENT SAREES</h2>
+        <div class="filters">
+          <button class="filter-btn active" data-cat="All">All</button>
+          <button class="filter-btn" data-cat="Bridal Silk">Bridal Silk</button>
+          <button class="filter-btn" data-cat="Wedding">Wedding</button>
+          <button class="filter-btn" data-cat="Festive">Festive</button>
+          <button class="filter-btn" data-cat="Party Wear">Party Wear</button>
+        </div>
+      </div>
+      <div id="sareeGrid" class="grid"></div>
+    </section>
+
+    <section id="contact" class="section contact-section">
+      <h2>CONTACT US</h2>
+      <form id="contactForm" class="contact-form">
+        <input type="text" id="cName" placeholder="Your Name" required />
+        <input type="tel" id="cMobile" maxlength="10" placeholder="Mobile Number" required />
+        <textarea id="cMessage" rows="4" placeholder="Saree enquiry or bridal booking..." required></textarea>
+        <button type="submit" class="btn-primary">SEND ENQUIRY</button>
+      </form>
+      <p id="contactStatus" class="status-text"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
