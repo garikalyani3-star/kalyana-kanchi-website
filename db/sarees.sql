@@ -31,7 +31,7 @@ CREATE TABLE `sarees` (
   `fabric` varchar(100) DEFAULT NULL,
   `image_url` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -45,7 +45,7 @@ INSERT INTO `sarees` VALUES
 (2,'Emerald Zari Pattu Saree','Wedding',14800,'Handloom Kanchi Silk','/images/saree-2.jpg'),
 (3,'Temple Border Tissue Saree','Festive',9200,'Silk Tissue','/images/saree-3.jpg'),
 (4,'Pastel Organza Floral Drape','Party Wear',5400,'Organza Silk','/images/saree-1.jpg'),
-(5,'kalankaari','Festive',20000,'silk','/images/saree-1798070741556.jpg');
+(6,'dzitalinfo','Party Wear',2000,'silk','/images/saree-1798087670015.jpg');
 /*!40000 ALTER TABLE `sarees` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -58,4 +58,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-24  0:41:42
+-- Dump completed on 2026-12-24  6:09:14

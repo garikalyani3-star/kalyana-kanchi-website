@@ -16,7 +16,7 @@ const upload = multer({
     filename: (req, file, cb) => cb(null, 'saree-' + Date.now() + types[file.mimetype])
   }),
   fileFilter: (req, file, cb) => cb(null, Boolean(types[file.mimetype])),
-  limits: { fileSize: 5 * 1024 * 1024 }
+  limits: { fileSize: 15 * 1024 * 1024 }
 });
 
 // ---------- Passwords ----------
@@ -179,7 +179,7 @@ router.get('/admin/sarees', auth, wrap(async (req, res) => {
       <div><label>Category</label><select name="category">${cats.map((c) => `<option ${c === e.category ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
       <div><label>Fabric</label><input name="fabric" value="${esc(e.fabric)}" required></div>
       <div><label>Price (₹)</label><input name="price" type="number" min="1" value="${esc(e.price)}" required></div>
-      <div><label>${edit ? 'New photo (optional)' : 'Photo (max 5 MB)'}</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" ${edit ? '' : 'required'}></div>
+      <div><label>${edit ? 'New photo (optional)' : 'Photo (max 15 MB)'}</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" ${edit ? '' : 'required'}></div>
     </div><p><button>${edit ? 'Update Saree' : 'Add Saree'}</button>
     ${edit ? '<a href="/admin/sarees">Cancel</a>' : ''}</p>
   </form>
