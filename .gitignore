@@ -6,3 +6,5 @@ api/uploads/*
 !api/uploads/.htaccess
 node_modules/
 db/*.db
+
+server/.secret

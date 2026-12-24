@@ -83,7 +83,8 @@ app.get('/api/admin/summary', async (req, res) => {
     return res.status(500).json({ error: 'Failed to read summary.' });
   }
 });
-
+ app.use(require('./admin'));
+ 
 app.listen(PORT, () => {
   console.log(`Kalyana Kanchi server running on http://localhost:${PORT}`);
 });

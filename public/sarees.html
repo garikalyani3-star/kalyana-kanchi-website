@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sarees Collection &mdash; Kalyana Kanchi</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    .card-actions { display:flex; gap:8px; margin-top:8px; }
+    .card-actions a, .card-actions button { width:30px; height:30px; border-radius:50%; border:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; cursor:pointer; text-decoration:none; }
+    .card-actions .call { background:#8a1c3a; }
+    .card-actions .wa { background:#25d366; font-size:17px; }
+    .card-actions .share { background:#555; }
+  </style>
 </head>
 <body>
   <div class="top-bar">
@@ -53,7 +61,9 @@
     async function loadPageSarees(category = 'All') {
       const res = await fetch(`/api/sarees?category=${encodeURIComponent(category)}`);
       const data = await res.json();
-      const rows = data.sarees || [];
+      let rows = data.sarees || [];
+      const one = new URLSearchParams(location.search).get('id');
+      if (one) rows = rows.filter((s) => String(s.id) === one);
 
       if (!rows.length) {
         grid.innerHTML = '<p>No sarees found in this category.</p>';
@@ -71,6 +81,11 @@
             <small>${esc(s.category)} &bull; ${esc(s.fabric)}</small>
             <h3>${esc(s.title)}</h3>
             <div class="price">&#8377;${Number(s.price).toLocaleString('en-IN')}</div>
+            <div class="card-actions">
+              <a class="call" href="tel:+918240477673" aria-label="Call"><i class="fa-solid fa-phone"></i></a>
+              <a class="wa" aria-label="WhatsApp" href="whatsapp://send?phone=918240477673&text=${encodeURIComponent('Hi, I am interested in ' + s.title + ' - Rs.' + s.price)}"><i class="fa-brands fa-whatsapp"></i></a>
+              <button type="button" class="share" aria-label="Share" data-id="${s.id}" data-title="${esc(s.title)}" data-cat="${esc(s.category)}"><i class="fa-solid fa-share-nodes"></i></button>
+            </div>
           </div>
         </article>
       `).join('');
@@ -88,6 +103,20 @@
     const initialCat = params.get('category') || 'All';
     document.querySelector(`.filter-btn[data-cat="${initialCat}"]`)?.click();
     loadPageSarees(initialCat);
+  </script>
+  <script>
+    document.addEventListener('click', async (e) => {
+      if (e.isTrusted && e.target.closest('.filter-btn')) history.replaceState(null, '', location.pathname);
+      const btn = e.target.closest('.share');
+      if (!btn) return;
+      const url = location.origin + '/sarees.html?id=' + btn.dataset.id;
+      const data = { title: 'Kalyana Kanchi', text: btn.dataset.title, url };
+      if (navigator.share) {
+        try { await navigator.share(data); } catch (err) {}
+      } else {
+        prompt('Copy this link', url);
+      }
+    });
   </script>
 </body>
 </html>
