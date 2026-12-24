@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Poppins:wght@400;500;600&display=swap');
 *,
 *::before,
 *::after {
@@ -390,3 +391,48 @@ body {
     padding: 20px 44px;
   }
 }
+/* ===== NEW STYLE ===== */
+body { font-family: 'Poppins', Arial, sans-serif; background: #fbf7f1; }
+.top-bar { background: #7a1533; color: #fff; }
+.navbar { background: #fff; color: #2b1a1f; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.nav-links a { color: #2b1a1f; }
+.nav-links a:hover { color: #a1203f; }
+.brand { font-family: 'Cormorant Garamond', serif; font-size: 30px; color: #7a1533; }
+.btn-outline { color: #7a1533; border-color: #7a1533; border-radius: 30px; }
+.header-footer-bar { background: #2b1a1f; }
+.hero-slider { height: clamp(420px, 75vh, 660px); }
+.hero-slide img { object-position: center center; }
+.hero-slide::after { background: linear-gradient(90deg, rgba(30,8,14,.85), rgba(30,8,14,.35) 55%, rgba(30,8,14,0)); }
+.hero-overlay { align-items: flex-start; text-align: left; padding: 24px 9%; }
+.hero-overlay h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 6vw, 76px); line-height: 1.05; color: #f6d9a0; max-width: 620px; }
+.hero-overlay .eyebrow { letter-spacing: 4px; font-size: 12px; }
+.btn-primary { background: #a1203f; border-radius: 30px; }
+.slider-btn { border-radius: 50%; background: rgba(255,255,255,.85); color: #7a1533; }
+.section { background: transparent; max-width: 1240px; }
+.section h2 { font-family: 'Cormorant Garamond', serif; font-size: 36px; color: #7a1533; }
+.filter-btn { border-color: #7a1533; border-radius: 30px; }
+.filter-btn.active { background: #7a1533; }
+.card { border: 0; border-radius: 26px; box-shadow: 0 8px 24px rgba(60,20,30,.12); transition: transform .3s; }
+.card:hover { transform: translateY(-6px); }
+.card img { height: 360px; object-position: center top; transition: transform .5s; }
+.card:hover img { transform: scale(1.04); }
+.site-footer { background: #2b1a1f; }
+@media (max-width: 600px) { .hero-overlay { padding: 20px 56px; } .card img { height: 300px; } }
+
+.hero-slider { height: clamp(360px, 58vh, 520px); }
+.hero-slide { background: #5a0f24; }
+.hero-slide img { object-fit: contain; object-position: 85% center; }
+
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: right center; }
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: center center; }
+
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: right center; }
+.hero-slider { height: clamp(420px, 40vw, 760px); }
+.hero-slide img { object-position: center 20%; }
+#contactForm, #contactStatus { display: none; }
+#contact #contactInfo { grid-column: 1; }
+.hero-slider { height: clamp(420px, 40vw, 760px); }
+.hero-slide img { object-position: center 20%; }

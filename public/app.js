@@ -19,17 +19,15 @@ const nextSlideBtn = document.getElementById('nextSlideBtn');
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1400&q=85';
 
+const SECOND_IMAGE =
+  'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=85';
+
+// Your own photos: public/images/banner-1.jpg ... banner-4.jpg
 const HERO_SLIDES = [
-  {
-    title: 'Timeless Kanchi Silks & Handloom Sarees',
-    subtitle: 'Bridal, festive, and wedding sarees curated exclusively for women.',
-    image: FALLBACK_IMAGE
-  },
-  {
-    title: 'Emerald & Festive Silk Collections',
-    subtitle: 'Rich borders and lightweight drapes for every occasion.',
-    image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1400&q=85'
-  }
+  { title: 'Bridal Saree Collections', subtitle: 'Timeless elegance for every celebration.', image: '/images/banner-1.jpg', fallback: FALLBACK_IMAGE },
+  { title: 'Kanchi Pattu Silks', subtitle: 'Rich zari borders, woven for weddings.', image: '/images/banner-2.jpg', fallback: SECOND_IMAGE },
+  { title: 'Festive Favourites', subtitle: 'Bright colours for your special days.', image: '/images/banner-3.jpg', fallback: FALLBACK_IMAGE },
+  { title: 'Party Wear Drapes', subtitle: 'Light, graceful and easy to wear.', image: '/images/banner-4.jpg', fallback: SECOND_IMAGE }
 ];
 
 let currentSlide = 0;
@@ -53,7 +51,7 @@ function renderHeroSlider() {
           src="${escapeHtml(s.image)}"
           alt="${escapeHtml(s.title)}"
           loading="eager"
-          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          onerror="this.onerror=null;this.src='${s.fallback}';"
         />
       </div>
     `

@@ -114,12 +114,19 @@ const html = (body) => `<!DOCTYPE html><meta charset="utf-8">
 <title>Kalyana Kanchi Admin</title><style>${css}</style>${body}`;
 
 function panel(req, active, content) {
+  if (active === 'sarees' && req.user.role === 'admin') {
+    content += `<form class="card" method="post" action="/admin/sarees/import" enctype="multipart/form-data">
+      <h3>Add from Excel</h3>
+      <p><a href="/admin/sarees/template">Download Excel format</a></p>
+      <p><input type="file" name="file" accept=".xlsx" required></p>
+      <p><button>Upload Excel</button></p></form>`;
+  }
   const link = (key, label) =>
     `<a class="${active === key ? 'on' : ''}" href="/admin/${key}">${label}</a>`;
   const msg = req.query.msg ? `<div class="msg">${esc(req.query.msg)}</div>` : '';
   return html(`<aside class="side">
     <h1>KALYANA KANCHI</h1>
-    ${link('sarees', 'Sarees')}${link('sales', 'Sales')}
+    ${link('sarees', 'Sarees')}${link('sales', 'Sales')}${link('about', 'About')}${link('contact', 'Contact Us')}
     ${req.user.role === 'admin' ? link('logins', 'Logins') : ''}
     <form method="post" action="/admin/logout"><p>${esc(req.user.username)}</p><button>Logout</button></form>
   </aside><main class="main">${msg}${content}</main>`);
@@ -311,6 +318,189 @@ router.post('/admin/logins/delete', auth, adminOnly, form, wrap(async (req, res)
     for (const [key, user] of sessions) if (user.id === id) sessions.delete(key);
   }
   go(res, 'logins', 'Login deleted');
+}));
+
+
+// ---------- Contact Us Settings ----------
+router.get('/admin/contact', auth, wrap(async (req, res) => {
+  let c = { phone: '', whatsapp: '', email: '', hours: '', address: '' };
+  try {
+    const [rows] = await db.query(
+      'SELECT phone, whatsapp, email, hours, address FROM contact_settings ORDER BY id DESC LIMIT 1'
+    );
+    if (rows && rows[0]) c = { ...c, ...rows[0] };
+  } catch (_) {}
+  res.set('Cache-Control', 'no-store');
+  res.send(panel(req, 'contact', `<h2>Contact Us</h2>
+  <form class="card" method="post" action="/admin/contact">
+    <div class="grid">
+      <div><label>Phone</label><input name="phone" value="${esc(c.phone)}"></div>
+      <div><label>WhatsApp</label><input name="whatsapp" value="${esc(c.whatsapp)}"></div>
+      <div><label>Email</label><input name="email" value="${esc(c.email)}"></div>
+      <div><label>Timings</label><input name="hours" value="${esc(c.hours)}"></div>
+    </div>
+    <div style="margin-top:12px"><label>Address</label><textarea name="address" rows="3">${esc(c.address)}</textarea></div>
+    <p><button>Save Contact Us</button></p>
+  </form>`));
+}));
+
+router.post('/admin/contact', auth, form, wrap(async (req, res) => {
+  const phone = (req.body.phone || '').trim();
+  const whatsapp = (req.body.whatsapp || '').trim();
+  const email = (req.body.email || '').trim();
+  const hours = (req.body.hours || '').trim();
+  const address = (req.body.address || '').trim();
+
+  await db.query(`CREATE TABLE IF NOT EXISTS contact_settings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    phone VARCHAR(50) DEFAULT '',
+    whatsapp VARCHAR(50) DEFAULT '',
+    email VARCHAR(120) DEFAULT '',
+    hours VARCHAR(120) DEFAULT '',
+    address TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
+
+  const [rows] = await db.query('SELECT id FROM contact_settings ORDER BY id DESC LIMIT 1');
+  if (rows.length) {
+    await db.query(
+      'UPDATE contact_settings SET phone=?, whatsapp=?, email=?, hours=?, address=? WHERE id=?',
+      [phone, whatsapp, email, hours, address, rows[0].id]
+    );
+  } else {
+    await db.query(
+      'INSERT INTO contact_settings (phone, whatsapp, email, hours, address) VALUES (?,?,?,?,?)',
+      [phone, whatsapp, email, hours, address]
+    );
+  }
+  go(res, 'contact', 'Contact Us updated');
+}));
+
+
+
+// ---------- About Page ----------
+router.get('/admin/about', auth, wrap(async (req, res) => {
+  let rows = [];
+  try {
+    const [r] = await db.query(
+      'SELECT id, section_key, title, subtitle, body, image_url, sort_order, is_active FROM about_sections ORDER BY sort_order ASC, id ASC'
+    );
+    rows = r || [];
+  } catch (_) {}
+  res.set('Cache-Control', 'no-store');
+  res.send(panel(req, 'about', `<h2>About Page</h2>
+  <form class="card" method="post" action="/admin/about">
+    <div class="grid">
+      <div><label>Section Key</label><input name="section_key" value="hero" required></div>
+      <div><label>Title</label><input name="title" value="About Kalyana Kanchi" required></div>
+      <div><label>Subtitle</label><input name="subtitle" value=""></div>
+      <div><label>Image URL</label><input name="image_url" value=""></div>
+    </div>
+    <div style="margin-top:12px"><label>Body</label><textarea name="body" rows="4" required></textarea></div>
+    <p><button>Save About Section</button></p>
+  </form>
+  <div class="card"><h3>Saved Sections</h3>
+  <table><tr><th>Key</th><th>Title</th><th>Active</th></tr>
+  ${rows.map((r) => `<tr><td>${esc(r.section_key)}</td><td>${esc(r.title)}</td><td>${r.is_active ? 'Yes' : 'No'}</td></tr>`).join('') || '<tr><td colspan="3">No sections yet</td></tr>'}
+  </table></div>`));
+}));
+
+// aboutSingle: one About record only
+router.post('/admin/about', auth, form, async (req, res, next) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM about_sections');
+    const col = rows.length && Object.keys(rows[0]).find((k) => /key/i.test(k));
+    if (col) {
+      const keep = (rows.find((r) => r[col] === 'hero') || rows[rows.length - 1])[col];
+      for (const name of Object.keys(req.body)) if (/key/i.test(name)) req.body[name] = keep;
+      await db.query('DELETE FROM about_sections WHERE `' + col + '` <> ?', [keep]);
+    }
+    next();
+  } catch (e) { next(e); }
+});
+
+router.post('/admin/about', auth, form, wrap(async (req, res) => {
+  const section_key = (req.body.section_key || 'hero').trim();
+  const title = (req.body.title || '').trim();
+  const subtitle = (req.body.subtitle || '').trim();
+  const body = (req.body.body || '').trim();
+  const image_url = (req.body.image_url || '').trim();
+  await db.query(`CREATE TABLE IF NOT EXISTS about_sections (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    section_key VARCHAR(100) NOT NULL UNIQUE,
+    title VARCHAR(255) NOT NULL,
+    subtitle VARCHAR(255) DEFAULT '',
+    body TEXT NOT NULL,
+    image_url VARCHAR(500) DEFAULT '',
+    sort_order INT DEFAULT 0,
+    is_active TINYINT(1) DEFAULT 1,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  )`);
+  await db.query(
+    `INSERT INTO about_sections (section_key, title, subtitle, body, image_url, sort_order, is_active)
+     VALUES (?,?,?,?,?,0,1)
+     ON DUPLICATE KEY UPDATE title=VALUES(title), subtitle=VALUES(subtitle), body=VALUES(body), image_url=VALUES(image_url)`,
+    [section_key, title, subtitle, body, image_url]
+  );
+  go(res, 'about', 'About section saved');
+}));
+
+router.get('/api/contact-info', async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT phone, whatsapp, email, hours, address FROM contact_settings ORDER BY id DESC LIMIT 1');
+    res.json(rows[0] || {});
+  } catch (e) { res.json({}); }
+});
+
+router.get('/api/about-info', async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM about_sections');
+    res.json(rows);
+  } catch (e) { res.json([]); }
+});
+
+// ---------- Sarees from Excel ----------
+const ExcelJS = require('exceljs');
+const sheetUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
+const SHEET_CATS = ['Bridal Silk', 'Wedding', 'Festive', 'Party Wear'];
+
+router.get('/admin/sarees/template', auth, wrap(async (req, res) => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Sarees');
+  sheet.columns = [{ header: 'Name', width: 30 }, { header: 'Category', width: 18 },
+    { header: 'Fabric', width: 20 }, { header: 'Price', width: 12 }];
+  sheet.getRow(1).font = { bold: true };
+  for (let i = 2; i <= 200; i++) {
+    sheet.getCell('B' + i).dataValidation = { type: 'list', allowBlank: true, formulae: ['"' + SHEET_CATS.join(',') + '"'] };
+  }
+  res.attachment('sarees-format.xlsx');
+  await book.xlsx.write(res);
+  res.end();
+}));
+
+router.post('/admin/sarees/import', auth, adminOnly, sheetUpload.single('file'), wrap(async (req, res) => {
+  const book = new ExcelJS.Workbook();
+  try { await book.xlsx.load(req.file.buffer); } catch (e) { return go(res, 'sarees', 'Please choose a .xlsx file'); }
+  const rows = [];
+  book.worksheets[0].eachRow((row, n) => { if (n > 1) rows.push([n, [1, 2, 3, 4].map((i) => row.getCell(i).text.trim())]); });
+  let added = 0, updated = 0;
+  const skipped = [];
+  for (const [n, [title, category, fabric, rawPrice]] of rows.slice(0, 500)) {
+    if (!title && !category && !fabric && !rawPrice) continue;
+    const cat = SHEET_CATS.find((c) => c.toLowerCase() === category.toLowerCase());
+    const price = Math.round(Number(rawPrice.replace(/[^0-9.]/g, '')));
+    if (!title || !cat || !fabric || !(price > 0)) { skipped.push(n); continue; }
+    const [found] = await db.query('SELECT id FROM sarees WHERE title = ? LIMIT 1', [title]);
+    if (found.length) {
+      await db.query('UPDATE sarees SET category=?, fabric=?, price=? WHERE id=?', [cat, fabric, price, found[0].id]);
+      updated++;
+    } else {
+      await db.query('INSERT INTO sarees (title, category, fabric, price, image_url) VALUES (?,?,?,?,?)',
+        [title, cat, fabric, price, '/images/saree-1.jpg']);
+      added++;
+    }
+  }
+  go(res, 'sarees', `Excel: ${added} added, ${updated} updated` + (skipped.length ? `, check rows ${skipped.join(', ')}` : ''));
 }));
 
 module.exports = router;

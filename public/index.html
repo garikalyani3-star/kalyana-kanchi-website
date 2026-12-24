@@ -71,14 +71,6 @@
       <div id="slideDots" class="slide-dots" aria-label="Slide indicators"></div>
     </section>
 
-    <section id="about" class="section">
-      <h2>ABOUT KALYANA KANCHI</h2>
-      <p>
-        Kalyana Kanchi is an exclusively ladies-wear shopping destination featuring handloom Kanchipuram silks,
-        bridal drapes, tissue sarees, and festive ethnic wear.
-      </p>
-    </section>
-
     <section id="sarees" class="section">
       <div class="section-head">
         <h2>RECENT SAREES</h2>
@@ -92,6 +84,14 @@
       </div>
       <div id="sareeGrid" class="grid"></div>
     </section>
+    <section id="about" class="section">
+      <h2>ABOUT KALYANA KANCHI</h2>
+      <p>
+        Kalyana Kanchi is an exclusively ladies-wear shopping destination featuring handloom Kanchipuram silks,
+        bridal drapes, tissue sarees, and festive ethnic wear.
+      </p>
+    </section>
+
 
     <section id="contact" class="section contact-section">
       <h2>CONTACT US</h2>
@@ -138,5 +138,73 @@
   </main>
 
   <script src="app.js"></script>
+  <style>
+    @media (min-width: 800px) {
+      #contact { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: start; }
+      #contact h2 { grid-column: 1 / -1; }
+      #contactInfo { grid-column: 2; grid-row: 2; }
+    }
+    #contactInfo p { margin: 0 0 14px; white-space: pre-line; }
+    #contactInfo b { color: #7a1533; display: block; }
+  </style>
+  <script>
+    fetch('/api/contact-info').then((r) => r.json()).then((c) => {
+      const box = document.createElement('div');
+      box.id = 'contactInfo';
+      [['Phone', c.phone], ['WhatsApp', c.whatsapp], ['Email', c.email], ['Timings', c.hours], ['Address', c.address]]
+        .forEach(([label, value]) => {
+          if (!value) return;
+          const p = document.createElement('p');
+          const b = document.createElement('b');
+          b.textContent = label;
+          p.append(b, value);
+          box.append(p);
+        });
+      document.getElementById('contact').append(box);
+    });
+  </script>
+  <script>
+    fetch('/api/about-info').then((r) => r.json()).then((rows) => {
+      const pick = (row, word) => {
+        const key = Object.keys(row).find((k) => k.toLowerCase().includes(word));
+        return key ? row[key] : '';
+      };
+      const list = rows.filter((row) => {
+        const active = pick(row, 'active');
+        return active === '' || Number(active) !== 0;
+      });
+      const section = document.getElementById('about');
+      if (!list.length || !section) return;
+      const make = (tag, text) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        el.style.whiteSpace = 'pre-line';
+        return el;
+      };
+      const sub = (row) => row.subtitle || row.sub_title || '';
+      const full = list.filter((row) => pick(row, 'body') || sub(row) || pick(row, 'image'));
+      if (!full.length) {
+        const title = pick(list[list.length - 1], 'title');
+        const heading = section.querySelector('h2');
+        if (title && heading) heading.textContent = title;
+      } else {
+        section.textContent = '';
+        full.forEach((row) => {
+          const title = row.title || '';
+          if (title) section.append(make('h2', title));
+          if (sub(row)) section.append(make('h3', sub(row)));
+          if (pick(row, 'body')) section.append(make('p', pick(row, 'body')));
+          if (pick(row, 'image')) {
+            const img = document.createElement('img');
+            img.src = pick(row, 'image');
+            img.alt = title;
+            img.style.maxWidth = '100%';
+            section.append(img);
+          }
+        });
+      }
+      if (location.hash === '#about') setTimeout(() => section.scrollIntoView(), 500);
+    });
+  </script>
 </body>
 </html>
