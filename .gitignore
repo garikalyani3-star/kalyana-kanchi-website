@@ -10,3 +10,5 @@ db/*.db
 server/.secret
 
 codespace_db.sql
+
+start.sh

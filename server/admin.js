@@ -114,6 +114,58 @@ const html = (body) => `<!DOCTYPE html><meta charset="utf-8">
 <title>Kalyana Kanchi Admin</title><style>${css}</style>${body}`;
 
 function panel(req, active, content) {
+  content += `<style>
+    .menu-btn{display:none}
+    @media(max-width:700px){
+      .menu-btn{display:block;position:fixed;top:10px;left:10px;z-index:30;margin:0;padding:6px 12px;font-size:22px;line-height:1.2;background:#8a1c3a;color:#fff;border:0;border-radius:6px;cursor:pointer}
+      .side{position:fixed;top:0;bottom:0;left:0;width:230px;padding-top:64px;overflow-y:auto;z-index:20;transform:translateX(-100%);transition:transform .25s}
+      .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+      .main{padding-top:64px}
+    }
+  </style>
+  <script>
+    (() => {
+      const side = document.querySelector('.side');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'menu-btn';
+      btn.textContent = '☰';
+      btn.setAttribute('aria-label', 'Menu');
+      document.body.append(btn);
+      document.addEventListener('click', (e) => {
+        if (e.target === btn) side.classList.toggle('open');
+        else if (!side.contains(e.target)) side.classList.remove('open');
+      });
+    })();
+  </script>`;
+  if (active === 'about') {
+    content += `<script>
+      (() => {
+        const url = [...document.querySelectorAll('input[name]')].find((i) => /image/i.test(i.name));
+        if (!url) return;
+        url.type = 'hidden';
+        url.value = '';
+        const label = url.parentElement.querySelector('label');
+        if (label) label.textContent = 'Photo';
+        const file = document.createElement('input');
+        file.type = 'file';
+        file.accept = 'image/jpeg,image/png,image/webp';
+        const note = document.createElement('small');
+        url.after(file, note);
+        file.addEventListener('change', async () => {
+          if (!file.files[0]) return;
+          note.textContent = 'Uploading...';
+          const data = new FormData();
+          data.append('photo', file.files[0]);
+          try {
+            const res = await fetch('/admin/about/image', { method: 'POST', body: data });
+            const msg = new URL(res.url).searchParams.get('msg');
+            note.textContent = res.ok && msg ? msg : 'Upload failed (max 15 MB)';
+          } catch (e) { note.textContent = 'Upload failed'; }
+        });
+      })();
+    </script>`;
+  }
   if (active === 'sarees' && req.user.role === 'admin') {
     content += `<form class="card" method="post" action="/admin/sarees/import" enctype="multipart/form-data">
       <h3>Add from Excel</h3>
@@ -405,6 +457,17 @@ router.get('/admin/about', auth, wrap(async (req, res) => {
   </table></div>`));
 }));
 
+// keep the uploaded photo when Image URL is left empty
+router.post('/admin/about', auth, form, async (req, res, next) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM about_sections');
+    const col = rows.length && Object.keys(rows[0]).find((k) => /image/i.test(k));
+    const old = col && rows.map((r) => r[col]).filter(Boolean).pop();
+    if (old) for (const name of Object.keys(req.body)) if (/image/i.test(name) && !req.body[name]) req.body[name] = old;
+    next();
+  } catch (e) { next(e); }
+});
+
 // aboutSingle: one About record only
 router.post('/admin/about', auth, form, async (req, res, next) => {
   try {
@@ -502,5 +565,23 @@ router.post('/admin/sarees/import', auth, adminOnly, sheetUpload.single('file'),
   }
   go(res, 'sarees', `Excel: ${added} added, ${updated} updated` + (skipped.length ? `, check rows ${skipped.join(', ')}` : ''));
 }));
+
+router.post('/admin/about/image', auth, upload.single('photo'), wrap(async (req, res) => {
+  if (!req.file) return go(res, 'about', 'Please choose a photo');
+  const [columns] = await db.query('SHOW COLUMNS FROM about_sections');
+  const col = columns.map((c) => c.Field).find((k) => /image/i.test(k));
+  const [rows] = await db.query('SELECT id FROM about_sections LIMIT 1');
+  if (!col || !rows.length) return go(res, 'about', 'Save the About section once, then upload');
+  await db.query('UPDATE about_sections SET `' + col + '` = ?', ['/images/' + req.file.filename]);
+  go(res, 'about', 'Photo uploaded');
+}));
+
+router.get('/api/about-live', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const [rows] = await db.query('SELECT * FROM about_sections');
+    res.json(rows);
+  } catch (e) { console.error(e.message); res.status(500).json({ error: e.message }); }
+});
 
 module.exports = router;

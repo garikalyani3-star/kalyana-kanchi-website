@@ -24,17 +24,16 @@ const SECOND_IMAGE =
 
 // Your own photos: public/images/banner-1.jpg ... banner-4.jpg
 const HERO_SLIDES = [
-  { title: 'Bridal Saree Collections', subtitle: 'Timeless elegance for every celebration.', image: '/images/banner-1.jpg', fallback: FALLBACK_IMAGE },
-  { title: 'Kanchi Pattu Silks', subtitle: 'Rich zari borders, woven for weddings.', image: '/images/banner-2.jpg', fallback: SECOND_IMAGE },
-  { title: 'Festive Favourites', subtitle: 'Bright colours for your special days.', image: '/images/banner-3.jpg', fallback: FALLBACK_IMAGE },
-  { title: 'Party Wear Drapes', subtitle: 'Light, graceful and easy to wear.', image: '/images/banner-4.jpg', fallback: SECOND_IMAGE }
+  { title: 'Bridal Saree Collections', subtitle: 'Timeless elegance for every celebration.', image: '/images/hero-a.jpg', fallback: FALLBACK_IMAGE },
+  { title: 'Ladies Dresses', subtitle: 'Stylish dresses for every occasion.', image: '/images/hero-b.jpg', fallback: FALLBACK_IMAGE },
+  { title: 'Kanchi Pattu Silks', subtitle: 'Rich zari borders, woven for weddings.', image: '/images/hero-c.jpg', fallback: FALLBACK_IMAGE }
 ];
 
 let currentSlide = 0;
 let slideTimer = null;
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (ch) => ({
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -140,26 +139,31 @@ mobileForm.addEventListener('submit', async (e) => {
 });
 
 async function loadSarees(category = 'All') {
-  const res = await fetch(`/api/sarees?category=${encodeURIComponent(category)}`);
-  const data = await res.json();
-  sareeGrid.innerHTML = (data.sarees || [])
-    .map(
-      (s) => `
-      <article class="card">
-        <img
-          src="${escapeHtml(s.image_url)}"
-          alt="${escapeHtml(s.title)}"
-          onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-        />
-        <div class="card-body">
-          <small>${escapeHtml(s.category)} &bull; ${escapeHtml(s.fabric)}</small>
-          <h3>${escapeHtml(s.title)}</h3>
-          <div class="price">&#8377;${Number(s.price).toLocaleString('en-IN')}</div>
-        </div>
-      </article>
-    `
-    )
-    .join('');
+  try {
+    const res = await fetch(`/api/sarees?category=${encodeURIComponent(category)}`);
+    if (!res.ok) throw new Error('Failed to load sarees');
+    const data = await res.json();
+    sareeGrid.innerHTML = (data.sarees || [])
+      .map(
+        (s) => `
+        <article class="card">
+          <img
+            src="${escapeHtml(s.image_url)}"
+            alt="${escapeHtml(s.title)}"
+            onerror="this.onerror=null;this.src='${escapeHtml(FALLBACK_IMAGE)}';"
+          />
+          <div class="card-body">
+            <small>${escapeHtml(s.category)} &bull; ${escapeHtml(s.fabric)}</small>
+            <h3>${escapeHtml(s.title)}</h3>
+            <div class="price">&#8377;${Number(s.price || 0).toLocaleString('en-IN')}</div>
+          </div>
+        </article>
+      `
+      )
+      .join('');
+  } catch (err) {
+    sareeGrid.innerHTML = '<p>Unable to load sarees right now.</p>';
+  }
 }
 
 document.querySelectorAll('.filter-btn').forEach((btn) => {

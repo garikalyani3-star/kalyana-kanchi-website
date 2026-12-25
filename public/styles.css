@@ -436,3 +436,11 @@ body { font-family: 'Poppins', Arial, sans-serif; background: #fbf7f1; }
 #contact #contactInfo { grid-column: 1; }
 .hero-slider { height: clamp(420px, 40vw, 760px); }
 .hero-slide img { object-position: center 20%; }
+
+#about img { display: block; max-height: 420px; margin-top: 16px; border-radius: 16px; }
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: right center; }
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: right center; }
+.hero-slider { height: clamp(420px, 34.4vw, 700px); }
+.hero-slide img { object-fit: cover; object-position: right center; }

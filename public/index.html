@@ -163,45 +163,100 @@
       document.getElementById('contact').append(box);
     });
   </script>
-  <script>
-    fetch('/api/about-info').then((r) => r.json()).then((rows) => {
-      const pick = (row, word) => {
-        const key = Object.keys(row).find((k) => k.toLowerCase().includes(word));
-        return key ? row[key] : '';
-      };
-      const list = rows.filter((row) => {
-        const active = pick(row, 'active');
-        return active === '' || Number(active) !== 0;
-      });
-      const section = document.getElementById('about');
-      if (!list.length || !section) return;
-      const make = (tag, text) => {
-        const el = document.createElement(tag);
-        el.textContent = text;
-        el.style.whiteSpace = 'pre-line';
-        return el;
-      };
-      const sub = (row) => row.subtitle || row.sub_title || '';
-      const full = list.filter((row) => pick(row, 'body') || sub(row) || pick(row, 'image'));
-      if (!full.length) {
-        const title = pick(list[list.length - 1], 'title');
-        const heading = section.querySelector('h2');
-        if (title && heading) heading.textContent = title;
-      } else {
-        section.textContent = '';
-        full.forEach((row) => {
-          const title = row.title || '';
-          if (title) section.append(make('h2', title));
-          if (sub(row)) section.append(make('h3', sub(row)));
-          if (pick(row, 'body')) section.append(make('p', pick(row, 'body')));
-          if (pick(row, 'image')) {
-            const img = document.createElement('img');
-            img.src = pick(row, 'image');
-            img.alt = title;
-            img.style.maxWidth = '100%';
-            section.append(img);
-          }
+ <script>
+    (function () {
+      function safeHtml(html) {
+        const tpl = document.createElement('template');
+        tpl.innerHTML = String(html || '');
+        tpl.content.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach((n) => n.remove());
+        tpl.content.querySelectorAll('*').forEach((el) => {
+          [...el.attributes].forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            const val = attr.value.trim().toLowerCase();
+            if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+              el.removeAttribute(attr.name);
+            }
+          });
         });
+        return tpl.content;
+      }
+
+      fetch('/api/about')
+        .then((r) => r.json())
+        .then((data) => {
+          const rows = Array.isArray(data) ? data : (data.sections || []);
+          const list = rows.filter((row) => row.is_active === undefined || Number(row.is_active) !== 0);
+          const section = document.getElementById('about');
+          if (!list.length || !section) return;
+
+          section.textContent = '';
+          list.forEach((row) => {
+            const card = document.createElement('div');
+            card.className = 'about-section-item';
+
+            if (row.title) {
+              const h2 = document.createElement('h2');
+              h2.textContent = row.title;
+              card.append(h2);
+            }
+            if (row.subtitle) {
+              const h3 = document.createElement('h3');
+              h3.textContent = row.subtitle;
+              card.append(h3);
+            }
+            if (row.image_url && String(row.image_url).trim()) {
+              const img = document.createElement('img');
+              img.src = String(row.image_url).trim();
+              img.alt = row.title || 'About Kalyana Kanchi';
+              img.style.maxWidth = '100%';
+              img.style.borderRadius = '8px';
+              img.style.margin = '12px 0';
+              img.onerror = () => img.remove();
+              card.append(img);
+            }
+            if (row.body && String(row.body).trim()) {
+              const wrap = document.createElement('div');
+              wrap.className = 'about-body';
+              wrap.append(safeHtml(row.body));
+              card.append(wrap);
+            }
+
+            section.append(card);
+          });
+
+          if (location.hash === '#about') {
+            setTimeout(() => section.scrollIntoView({ behavior: 'smooth' }), 300);
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+    <script>
+    fetch('/api/about-live', { cache: 'no-store' }).then((r) => r.json()).then((rows) => {
+      const section = document.getElementById('about');
+      if (!section || !Array.isArray(rows) || !rows.length) return;
+      const row = rows[rows.length - 1];
+      const get = (test) => {
+        const key = Object.keys(row).find((k) => test.test(k));
+        return key && row[key] ? String(row[key]) : '';
+      };
+      const title = get(/^title$/i), subtitle = get(/^sub_?title$/i), body = get(/body|content|description/i), image = get(/image/i);
+      const heading = section.querySelector('h2');
+      if (title && heading) heading.textContent = title;
+      let text = section.querySelector('p');
+      if (!text) { text = document.createElement('p'); section.append(text); }
+      if (body) { text.textContent = body; text.style.whiteSpace = 'pre-line'; }
+      if (subtitle) {
+        const small = document.createElement('h3');
+        small.textContent = subtitle;
+        text.before(small);
+      }
+      if (image) {
+        const img = document.createElement('img');
+        img.src = image;
+        img.alt = title;
+        img.style.maxWidth = '100%';
+        section.append(img);
       }
       if (location.hash === '#about') setTimeout(() => section.scrollIntoView(), 500);
     });
